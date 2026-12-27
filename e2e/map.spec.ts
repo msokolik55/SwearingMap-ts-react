@@ -11,13 +11,17 @@ test.beforeEach(async ({ page }) => {
 	);
 });
 
-test("loads the map and opens a country's vocabulary", async ({ page }) => {
+test("keeps a country's vocabulary open on repeated clicks", async ({ page }) => {
 	const borderResponse = page.waitForResponse(
 		(response) => response.url().endsWith("/data/borders.json") && response.ok()
 	);
 
 	await page.goto("/map/");
 	await borderResponse;
+	// Leaflet leaves closed popups in the DOM while they fade out.
+	await page.addStyleTag({
+		content: ".leaflet-popup { transition: none !important; }",
+	});
 
 	await expect(page).toHaveTitle("Swearing Map");
 	await expect(page.locator(".leaflet-container")).toBeVisible();
@@ -31,8 +35,21 @@ test("loads the map and opens a country's vocabulary", async ({ page }) => {
 	await expect(country).toBeVisible();
 	await country.click({ force: true });
 
-	await expect(page.locator(".leaflet-popup")).toBeVisible();
-	await expect(page.locator(".leaflet-popup-content")).not.toBeEmpty();
+	const popup = page.locator(".leaflet-popup");
+	const content = page.locator(".leaflet-popup-content");
+	await expect(popup).toBeVisible();
+	await expect(content).not.toBeEmpty();
+	const words = await content.allTextContents();
+
+	// Target the polygon even if its center is now covered by the popup.
+	await country.dispatchEvent("click");
+	await expect(popup).toHaveCSS("opacity", "1");
+	await expect(content).toHaveText(words);
+
+	await popup.locator(".leaflet-popup-close-button").click();
+	await expect(popup).toHaveCount(0);
+	await country.click({ force: true });
+	await expect(content).toHaveText(words);
 });
 
 test("shows a recoverable error when country data is unavailable", async ({ page }) => {

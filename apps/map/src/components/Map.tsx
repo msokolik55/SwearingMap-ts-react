@@ -60,7 +60,10 @@ const Map = () => {
 				))}
 
 				{country && country.words && (
-					<Popup position={getCenter()}>
+					<Popup
+						position={getCenter()}
+						eventHandlers={{ remove: () => setCountry(null) }}
+					>
 						{country.words.map((word, index) => (
 							<div key={`${country.ISO_A3}-${word}-${index}`}>
 								{word}

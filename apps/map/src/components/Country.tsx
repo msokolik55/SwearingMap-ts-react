@@ -1,3 +1,4 @@
+import { DomEvent } from "leaflet";
 import { Polygon } from "react-leaflet";
 
 import type { IBorder } from "../schema/border";
@@ -36,6 +37,8 @@ const Country = ({ border, onSelect }: ICountryProps) => {
 				reverseCoords(positions)
 			)}
 			eventHandlers={{
+				// Leaflet closes map popups on preclick, before the country is selected.
+				preclick: DomEvent.stopPropagation,
 				click: () => {
 					onSelect(country);
 				},
