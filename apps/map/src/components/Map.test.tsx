@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { MapContainer, TileLayer } from "react-leaflet";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -10,11 +11,11 @@ vi.mock("../data/useBorders", () => ({
 }));
 
 vi.mock("react-leaflet", () => ({
-	MapContainer: ({ children }: { children: ReactNode }) => <div>{children}</div>,
+	MapContainer: vi.fn(({ children }: { children: ReactNode }) => <div>{children}</div>),
 	Popup: ({ children }: { children: ReactNode }) => (
 		<section aria-label="Country vocabulary">{children}</section>
 	),
-	TileLayer: () => null,
+	TileLayer: vi.fn(() => null),
 }));
 
 vi.mock("./Country", () => ({
@@ -58,6 +59,21 @@ describe("Map", () => {
 			],
 			isLoading: false,
 			error: null,
+		});
+	});
+
+	it("limits panning and base tiles to the world with clickable polygons", () => {
+		render(<Map />);
+
+		expect(vi.mocked(MapContainer).mock.calls.at(-1)?.[0]).toMatchObject({
+			maxBounds: [
+				[-85.05112878, -180],
+				[85.05112878, 180],
+			],
+			maxBoundsViscosity: 1,
+		});
+		expect(vi.mocked(TileLayer).mock.calls.at(-1)?.[0]).toMatchObject({
+			noWrap: true,
 		});
 	});
 

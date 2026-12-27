@@ -47,3 +47,17 @@ test("shows a recoverable error when country data is unavailable", async ({ page
 	);
 	await expect(page.locator(".leaflet-container")).toBeVisible();
 });
+
+test("shows only one copy of the world at minimum zoom", async ({ page }) => {
+	await page.goto("/map/");
+	const zoomOut = page.getByRole("button", { name: "Zoom out" });
+	await expect(zoomOut).toBeVisible();
+
+	await expect(async () => {
+		if (await zoomOut.isEnabled()) await zoomOut.click({ modifiers: ["Shift"] });
+		await expect(zoomOut).toBeDisabled({ timeout: 500 });
+	}).toPass({ timeout: 5000 });
+
+	// At zoom zero a single tile covers the world, even on a wide screen.
+	await expect(page.locator('.leaflet-tile[src$="/0/0/0.png"]')).toHaveCount(1);
+});

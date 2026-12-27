@@ -4,7 +4,7 @@ Welcome to the Swearing Map, an interactive map component built with React and L
 
 ## Features
 
-- Interactive Map: Utilizes the Leaflet library to create an interactive and dynamic map.
+- The Leaflet map shows one copy of the world so that tiles stay aligned with the selectable country borders when you pan or zoom out.
 - Country Borders: Displays country borders using GeoJSON data.
 - Popup Information: Provides popup information about a selected country, including words associated with the country.
 
